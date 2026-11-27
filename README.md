@@ -1,45 +1,105 @@
-# <img src="https://rawgit.com/PresentKim/SVG-files/master/plugin-icons/dustbin.svg" height="50" width="50"> DustBin  
-__A plugin for [PMMP](https://pmmp.io) :: Put garbage in the dustbin!__  
-  
-[![license](https://img.shields.io/github/license/organization/DustBin-PMMP.svg?label=License)](LICENSE)
-[![release](https://img.shields.io/github/release/organization/DustBin-PMMP.svg?label=Release)](../../releases/latest)
-[![download](https://img.shields.io/github/downloads/organization/DustBin-PMMP/total.svg?label=Download)](../../releases/latest)
-[![Build status](https://ci.appveyor.com/api/projects/status/xd18ryl4li9rc11m/branch/master?svg=true)](https://ci.appveyor.com/project/PresentKim/dustbin-pmmp/branch/master)
-  
-## What is this?   
-It is a dustbin to open anytime and anywhere.  
-  
-  
-## Features  
-- [x] Support configurable things  
-- [x] Check that the plugin is not latest version  
-  - [x] If not latest version, show latest release download url  
-  
-  
-## Configurable things  
-- [x] Configure the language for messages  
-  - [x] in `{SELECTED LANG}/lang.ini` file  
-  - [x] Select language in `config.yml` file  
-- [x] Configure the command (include subcommands)  
-  - [x] in `config.yml` file  
-- [x] Configure the permission of command  
-  - [x] in `config.yml` file  
-- [x] Configure the whether the update is check (default "false")
-  - [x] in `config.yml` file  
-  
-The configuration files is created when the plugin is enabled.  
-The configuration files is loaded  when the plugin is enabled.  
-  
-  
-## Command  
-Main command : `/dustbin`  
-  
-  
-## Permission  
-| permission  | default | description   |  
-| ----------- | ------- | ------------- |  
-| dustbin.cmd | USER    | main command  |  
-  
-  
-## Demo  
-![demo](/assets/screenshot/demo.gif?raw=true)  
+
+<!-- PROJECT BADGES -->
+<div align="center">
+
+![Version][version-badge]
+[![Stars][stars-badge]][stars-url]
+[![License][license-badge]][license-url]
+
+</div>
+
+
+<!-- PROJECT LOGO -->
+<br />
+<div align="center">
+  <h3>DustBin</h3>
+  <p align="center">
+    Put garbage in the dustbin! A trash can you can open anytime and anywhere.
+
+[Contact to me][author-discord] · [Report a bug][issues-url] · [Request a feature][issues-url]
+
+  </p>
+</div>
+
+
+<!-- ABOUT THE PROJECT -->
+
+### Overview
+
+- **What it does**
+  - `/dustbin` opens a virtual chest. Put anything you want to get rid of in it: every item is destroyed when you close it.
+  - The window is a client-side fake chest ([InvMenu](https://github.com/Muqsit/InvMenu), bundled into the plugin), nothing is
+    placed in the world.
+- **Features**
+  - The command name, its aliases and its permission default are configurable.
+  - Multi-language messages (`eng`, `kor`), editable in `plugins/DustBin/lang/<lang>/lang.ini`.
+
+![demo](assets/screenshot/demo.gif?raw=true)
+
+---
+
+### Installation & Requirements
+
+- **Server**
+  - [axolotl-pm/PocketMine-MP](https://github.com/axolotl-pm/PocketMine-MP) `5.51` or higher (`plugin.yml` `api: [5.51.0]`).
+  - PHP `8.4` or higher.
+- **Installation**
+  - Download `DustBin.phar` from [GitHub Releases][releases-url] and place it into your server's `plugins` directory.
+  - Restart the server; the plugin will load automatically according to `plugin.yml`.
+- **Old versions**
+  - The versions for PocketMine-MP API 3 / 4 are kept on the
+    [`master`](https://github.com/presentkim-pm/dustbin/tree/master) /
+    [`api-4.0.0`](https://github.com/presentkim-pm/dustbin/tree/api-4.0.0) branches, and the version for the original
+    [pmmp/PocketMine-MP](https://github.com/pmmp/PocketMine-MP) 5.x on the
+    [`legacy/pmmp-5.44`](https://github.com/presentkim-pm/dustbin/tree/legacy/pmmp-5.44) branch.
+- **Development**
+  - `composer install` then `composer test` runs the PHPUnit tests.
+
+---
+
+### Command
+
+| command    | aliases      | description         |
+|------------|--------------|---------------------|
+| `/dustbin` | `db`, `trash` | Open the dustbin   |
+
+### Permission
+
+| permission    | default | description  |
+|---------------|---------|--------------|
+| `dustbin.cmd` | true    | main command |
+
+### Configuration
+
+`plugins/DustBin/config.yml` is created on the first start (in the server language if it is `eng` or `kor`).
+
+| key                 | default                | description                                                          |
+|---------------------|------------------------|----------------------------------------------------------------------|
+| `settings.language` | server language / `eng` | language of the messages (`eng`, `kor`)                              |
+| `command.name`      | `dustbin`              | name of the main command                                             |
+| `command.aliases`   | `["db", "trash"]`      | aliases of the main command                                          |
+| `permission.main`   | `"true"`               | default of `dustbin.cmd` (`true`, `false`, `op`, `notop`)            |
+
+---
+
+### License
+
+Distributed under the **MIT License**. See [LICENSE][license-url] for more information.
+
+-----
+
+[author-discord]: https://discordapp.com/users/345772340279508993
+
+[version-badge]: https://img.shields.io/github/v/release/presentkim-pm/dustbin?display_name=tag&style=for-the-badge&label=VERSION
+
+[stars-badge]: https://img.shields.io/github/stars/presentkim-pm/dustbin.svg?style=for-the-badge
+
+[license-badge]: https://img.shields.io/github/license/presentkim-pm/dustbin.svg?style=for-the-badge
+
+[stars-url]: https://github.com/presentkim-pm/dustbin/stargazers
+
+[releases-url]: https://github.com/presentkim-pm/dustbin/releases
+
+[issues-url]: https://github.com/presentkim-pm/dustbin/issues
+
+[license-url]: https://github.com/presentkim-pm/dustbin/blob/main/LICENSE
