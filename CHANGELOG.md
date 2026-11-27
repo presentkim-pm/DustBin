@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.1.0 (2026-11-27)
+
+### 🔄 Changes
+- The dustbin window is now created with [libcontainer](https://github.com/presentkim-pm/libcontainer) instead of
+  InvMenu (the InvMenu requirement and its inline composer package are removed). Behaviour is unchanged: a 27-slot
+  chest with every slot free, emptied when closed.
+
 ## 3.0.0 (2026-11-27)
 
 The versions for PocketMine-MP API 3 / 4 and for the original [pmmp/PocketMine-MP](https://github.com/pmmp/PocketMine-MP) 5.x

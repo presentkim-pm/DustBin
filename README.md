@@ -28,7 +28,7 @@
 
 - **What it does**
   - `/dustbin` opens a virtual chest. Put anything you want to get rid of in it: every item is destroyed when you close it.
-  - The window is a client-side fake chest ([InvMenu](https://github.com/Muqsit/InvMenu), bundled into the plugin), nothing is
+  - The window is a client-side fake chest ([libcontainer](https://github.com/presentkim-pm/libcontainer), bundled into the plugin), nothing is
     placed in the world.
 - **Features**
   - The command name, its aliases and its permission default are configurable.

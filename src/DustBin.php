@@ -25,9 +25,8 @@ declare(strict_types=1);
 namespace kim\present\dustbin;
 
 use kim\present\dustbin\lang\PluginLang;
-use muqsit\invmenu\InvMenu;
-use muqsit\invmenu\InvMenuHandler;
-use pocketmine\inventory\Inventory;
+use kim\present\libcontainer\LibContainer;
+use kim\present\libcontainer\Menu;
 use pocketmine\permission\DefaultPermissions;
 use pocketmine\permission\PermissionManager;
 use pocketmine\permission\PermissionParser;
@@ -60,9 +59,7 @@ final class DustBin extends PluginBase{
     }
 
     protected function onEnable() : void{
-        if(!InvMenuHandler::isRegistered()){
-            InvMenuHandler::register($this);
-        }
+        LibContainer::register($this);
 
         //Save default resources
         $this->saveResource("lang/eng/lang.ini", false);
@@ -138,12 +135,11 @@ final class DustBin extends PluginBase{
 
     /** Opens a fresh dustbin for the player. Everything put in it is destroyed when it is closed. */
     public function open(Player $player) : void{
-        $menu = InvMenu::create(InvMenu::TYPE_CHEST);
-        $menu->setName($this->language->translate("dustbin.name"));
-        $menu->setInventoryCloseListener(static function(Player $player, Inventory $inventory) : void{
-            $inventory->clearAll();
+        $menu = Menu::chest($this->language->translate("dustbin.name"))->unlockAll();
+        $menu->onClose(static function(Player $player, Menu $menu) : void{
+            $menu->clear();
         });
-        $menu->send($player);
+        $menu->open($player);
     }
 
     public function getLanguage() : PluginLang{

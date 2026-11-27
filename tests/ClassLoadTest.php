@@ -35,8 +35,8 @@ final class ClassLoadTest extends TestCase{
     }
 
     /** @return iterable<string, array{string}> */
-    public static function invMenuClassProvider() : iterable{
-        $root = dirname(__DIR__) . '/vendor/muqsit/invmenu/src/';
+    public static function libContainerClassProvider() : iterable{
+        $root = dirname(__DIR__) . '/vendor/presentkim/libcontainer/src/';
         $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS));
         foreach($files as $file){
             if(!$file instanceof \SplFileInfo || $file->getExtension() !== 'php'){
@@ -47,9 +47,9 @@ final class ClassLoadTest extends TestCase{
         }
     }
 
-    /** The InvMenu virion (bundled into the phar at release) must link against the server and protocol */
-    #[DataProvider('invMenuClassProvider')]
-    public function testInvMenuClassLoads(string $class) : void{
+    /** The libcontainer library (bundled into the phar at release) must link against the server and protocol */
+    #[DataProvider('libContainerClassProvider')]
+    public function testLibContainerClassLoads(string $class) : void{
         self::assertTrue(
             class_exists($class) || interface_exists($class) || trait_exists($class) || enum_exists($class),
             "$class could not be loaded"
