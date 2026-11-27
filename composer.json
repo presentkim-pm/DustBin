@@ -5,7 +5,7 @@
   "license": "MIT",
   "require": {
     "php": "^8.4",
-    "presentkim/libcontainer": "^0.1"
+    "presentkim/libcontainer": "^0.2.1"
   },
   "require-dev": {
     "axolotl-pm/pocketmine-mp": "^5.51",

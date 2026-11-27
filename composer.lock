@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4358c7590758c36d367252fef2406d71",
+    "content-hash": "4af6e2c2413316c6541ff11fa3ffd24e",
     "packages": [
         {
             "name": "adhocore/json-comment",
@@ -922,16 +922,16 @@
         },
         {
             "name": "presentkim/libcontainer",
-            "version": "0.1.1",
+            "version": "0.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/presentkim-pm/libcontainer.git",
-                "reference": "e343b0223e910d2fe55992212868679def409c60"
+                "reference": "0c7e44282086f9ece3c337727aa24be910847be0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/presentkim-pm/libcontainer/zipball/e343b0223e910d2fe55992212868679def409c60",
-                "reference": "e343b0223e910d2fe55992212868679def409c60",
+                "url": "https://api.github.com/repos/presentkim-pm/libcontainer/zipball/0c7e44282086f9ece3c337727aa24be910847be0",
+                "reference": "0c7e44282086f9ece3c337727aa24be910847be0",
                 "shasum": ""
             },
             "require": {
@@ -940,7 +940,11 @@
             },
             "require-dev": {
                 "axolotl-pm/pocketmine-mp": "^5.51",
-                "phpunit/phpunit": "^12.0"
+                "phpunit/phpunit": "^12.0",
+                "sof3/await-generator": "^3"
+            },
+            "suggest": {
+                "sof3/await-generator": "Needed for the kim\\present\\libcontainer\\await\\AwaitMenu helpers"
             },
             "type": "library",
             "autoload": {
@@ -955,9 +959,9 @@
             "description": "Virtual inventory menus (entity containers) for axolotl-pm/PocketMine-MP",
             "support": {
                 "issues": "https://github.com/presentkim-pm/libcontainer/issues",
-                "source": "https://github.com/presentkim-pm/libcontainer/tree/0.1.1"
+                "source": "https://github.com/presentkim-pm/libcontainer/tree/0.2.1"
             },
-            "time": "2026-11-27T12:48:57+00:00"
+            "time": "2026-11-27T13:54:57+00:00"
         },
         {
             "name": "ramsey/collection",

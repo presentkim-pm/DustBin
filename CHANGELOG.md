@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.1.1 (2026-11-27)
+
+### 🐛 Fixed
+- A window opened from a command typed in the chat (or while the pause screen is open) is no longer lost: the client rejects it while the chat screen is still closing, and libcontainer 0.2.1 now opens it again about half a second later. Requires libcontainer ^0.2.1.
+
 ## 3.1.0 (2026-11-27)
 
 ### 🔄 Changes
