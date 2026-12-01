@@ -22,7 +22,7 @@
         "value": [
           {
             "binding_type": "view",
-            "source_control_name": "entity_ui_hide_vanilla",
+            "source_control_name": "dustbin_hide_vanilla",
             "source_property_name": "#entity_ui_vanilla_visible",
             "target_property_name": "#visible",
             "binding_condition": "always"

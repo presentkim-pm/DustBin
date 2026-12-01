@@ -5,8 +5,10 @@
 //     pocket_containers.panel (pocket UI, ui/pocket_containers.json) with "modifications", so no vanilla screen is
 //     redeclared and other packs that do the same still work
 //   - the overlay's hosts are `ignored` unless $container_title contains the key
-//   - each host holds the marker control "entity_ui_hide_vanilla"; the vanilla files bind to it to hide the vanilla
-//     chest cells while the marker exists
+//   - each host holds the marker control "dustbin_hide_vanilla"; the vanilla files bind to it to hide the vanilla
+//     chest cells while the marker exists. The name must be unique among packs: a binding finds its source control by
+//     name anywhere on the screen, so InventoryMonitor's bindings (four controls) would also react to a marker that
+//     shares its name "entity_ui_hide_vanilla" and hide the whole window
 //   - the cell is a vanilla container item (chest.chest_grid_item) of the collection "container_items", so tap,
 //     shift-click and drop behave like in a chest
 //
@@ -54,7 +56,7 @@
   },
 
   // The marker the vanilla screens look for: while it exists (a host is not ignored) they hide the chest cells.
-  "entity_ui_hide_vanilla": {
+  "dustbin_hide_vanilla": {
     "type": "panel",
     "size": [ 0, 0 ],
     "property_bag": { "#entity_ui_vanilla_visible": false }
@@ -77,7 +79,7 @@
           "size": [ 176, 166 ],
           "ignored": "((($db_title - '§b§w§d§b') = $db_title) or $db_pocket)",
           "controls": [
-            { "entity_ui_hide_vanilla@dustbin.entity_ui_hide_vanilla": {} },
+            { "dustbin_hide_vanilla@dustbin.dustbin_hide_vanilla": {} },
             { "title@dustbin.title": {} },
             {
               "cell_0@dustbin.cell": {
@@ -100,7 +102,7 @@
           "offset": [ "50%", 27 ],
           "ignored": "((($db_title - '§b§w§d§b') = $db_title) or (not $db_pocket))",
           "controls": [
-            { "entity_ui_hide_vanilla@dustbin.entity_ui_hide_vanilla": {} },
+            { "dustbin_hide_vanilla@dustbin.dustbin_hide_vanilla": {} },
             { "title@dustbin.title": {} },
             {
               "cell_0@dustbin.cell": {
