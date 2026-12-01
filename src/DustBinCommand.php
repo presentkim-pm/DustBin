@@ -49,7 +49,7 @@ final class DustBinCommand extends Command implements PluginOwned{
         if($sender instanceof Player){
             $this->owner->open($sender);
         }else{
-            $sender->sendMessage($this->owner->getLanguage()->translate("commands.generic.onlyPlayer"));
+            $sender->sendMessage($this->owner->translate("dustbin.command.onlyPlayer", [], $sender));
         }
     }
 

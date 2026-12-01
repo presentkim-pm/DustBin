@@ -6,6 +6,7 @@
   "require": {
     "php": "^8.4",
     "presentkim/libcontainer": "^0.2.1",
+    "presentkim/libmultilingual": "^2.1",
     "presentkim/resourcepack-register": "^2.0"
   },
   "require-dev": {

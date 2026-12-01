@@ -24,13 +24,13 @@ declare(strict_types=1);
 
 namespace kim\present\dustbin;
 
-use kim\present\dustbin\lang\PluginLang;
 use kim\present\libcontainer\LibContainer;
 use kim\present\libcontainer\Menu;
 use kim\present\libcontainer\SlotChange;
 use kim\present\libcontainer\ui\Screen;
 use kim\present\libcontainer\ui\ScreenMenu;
 use kim\present\libcontainer\ui\Screens;
+use kim\present\libmultilingual\traits\MultilingualPluginTrait;
 use kim\present\register\resourcepack\ResourcePackRegister;
 use pocketmine\permission\DefaultPermissions;
 use pocketmine\permission\PermissionManager;
@@ -41,17 +41,16 @@ use pocketmine\plugin\PluginBase;
 use pocketmine\resourcepacks\ResourcePack;
 use pocketmine\resourcepacks\ResourcePackException;
 use pocketmine\scheduler\ClosureTask;
+use pocketmine\world\sound\FizzSound;
 use function array_filter;
 use function array_values;
-use function file_exists;
-use function file_put_contents;
-use function file_get_contents;
 use function is_array;
 use function is_bool;
 use function is_string;
-use function strtolower;
 
 final class DustBin extends PluginBase{
+    use MultilingualPluginTrait;
+
     public const PERMISSION_MAIN = "dustbin.cmd";
 
     /** Folder of the bundled resource pack in `resources/` */
@@ -63,7 +62,7 @@ final class DustBin extends PluginBase{
         return self::$instance ?? throw new \LogicException("DustBin is not loaded");
     }
 
-    private PluginLang $language;
+    private bool $feedbackSound = true;
     private ?ResourcePack $resourcePack = null;
 
     protected function onLoad() : void{
@@ -88,24 +87,11 @@ final class DustBin extends PluginBase{
         }
         $this->getServer()->getResourcePackManager()->setResourcePacksRequired(true);
 
-        //Save default resources
-        $this->saveResource("lang/eng/lang.ini", false);
-        $this->saveResource("lang/kor/lang.ini", false);
-
         //Load config file
         $this->saveDefaultConfig();
         $this->reloadConfig();
         $config = $this->getConfig();
-
-        //Load language file
-        $selected = $config->getNested("settings.language", PluginLang::FALLBACK_LANGUAGE);
-        $this->language = new PluginLang(
-            $this->getDataFolder(),
-            $this->getResourceFolder(),
-            is_string($selected) ? $selected : PluginLang::FALLBACK_LANGUAGE,
-            $this->getLogger()
-        );
-        $this->getLogger()->info($this->language->translate("language.selected", [$this->language->getName(), $this->language->getLang()]));
+        $this->feedbackSound = $config->get("feedback-sound", true) !== false;
 
         //Load permission's default value from config
         $default = $config->getNested("permission.main");
@@ -119,12 +105,13 @@ final class DustBin extends PluginBase{
         $command = new DustBinCommand(
             $this,
             is_string($name) && $name !== "" ? $name : "dustbin",
-            $this->language->translate("commands.dustbin.description"),
-            $this->language->translate("commands.dustbin.usage"),
+            $this->translate("dustbin.command.description"),
+            $this->translate("dustbin.command.usage"),
             is_array($aliases) ? array_values(array_filter($aliases, is_string(...))) : []
         );
         $command->setPermission(self::PERMISSION_MAIN);
         $this->getServer()->getCommandMap()->register($this->getName(), $command);
+        new CommandDescriptionLocalizer($this, $command);
     }
 
     private function applyPermissionDefault(mixed $value) : void{
@@ -165,31 +152,59 @@ final class DustBin extends PluginBase{
      * is destroyed when it is closed.
      */
     public function open(Player $player) : void{
-        $menu = ScreenMenu::create(DustBinSlots::SCREEN_KEY, $this->language->translate("dustbin.name"))->getMenu()->unlockAll();
+        $menu = ScreenMenu::create(DustBinSlots::SCREEN_KEY, $this->translate("dustbin.name", [], $player))->getMenu()->unlockAll();
 
         $pending = false;
+        $closed = false;
         $lastSlot = null;
         /** The item a drop on the shown slot pushed to the cursor, which must not come back */
         $swapped = null;
+        /** Count of the items destroyed since the menu was opened */
+        $destroyed = 0;
+        /** The server tick of the last fizz sound, so a burst of shift-clicks plays one sound per tick */
+        $soundTick = -1;
 
-        $normalize = static function() use ($menu, &$pending, &$lastSlot, &$swapped, $player) : void{
+        $discard = function(int $count) use (&$destroyed, &$soundTick, $player) : void{
+            if($count <= 0){
+                return;
+            }
+            $destroyed += $count;
+            $tick = $this->getServer()->getTick();
+            if($this->feedbackSound && $soundTick !== $tick && $player->isConnected()){
+                $soundTick = $tick;
+                $player->getWorld()->addSound($player->getLocation(), new FizzSound(), [$player]);
+            }
+        };
+
+        $normalize = static function() use ($menu, &$pending, &$closed, &$lastSlot, &$swapped, $player, $discard) : void{
             $pending = false;
+            if($closed){
+                return;
+            }
             if($swapped !== null){
                 $cursor = $player->getCursorInventory();
                 if($cursor->getItem(0)->equalsExact($swapped)){
                     $cursor->clear(0);
+                    $discard($swapped->getCount());
                 }
                 $swapped = null;
             }
 
             $items = [];
+            $total = 0;
             for($slot = 0; $slot < DustBinSlots::SIZE; ++$slot){
                 $items[$slot] = $menu->getItem($slot);
+                $total += $items[$slot]->getCount();
             }
             $result = Normalizer::apply($items, $lastSlot);
             $lastSlot = null;
             if($result !== $items){
                 $menu->setContents($result);
+                $remaining = 0;
+                foreach($result as $item){
+                    $remaining += $item->getCount();
+                }
+                $discard($total - $remaining);
             }
         };
 
@@ -211,8 +226,20 @@ final class DustBin extends PluginBase{
             }
             return true;
         });
-        $menu->onClose(static function(Player $player, Menu $menu) : void{
+        $menu->onClose(function(Player $player, Menu $menu) use (&$closed, $discard, &$destroyed) : void{
+            $closed = true;
+
+            //Whatever is left in the window is destroyed now
+            $left = 0;
+            for($slot = 0; $slot < DustBinSlots::SIZE; ++$slot){
+                $left += $menu->getItem($slot)->getCount();
+            }
             $menu->clear();
+            $discard($left);
+
+            if($destroyed > 0 && $player->isConnected()){
+                $player->sendActionBarMessage($this->translate("dustbin.discarded", [$destroyed], $player));
+            }
         });
         $menu->open($player);
     }
@@ -222,27 +249,5 @@ final class DustBin extends PluginBase{
             ResourcePackRegister::unregisterPack($this->resourcePack->getPackId());
             $this->resourcePack = null;
         }
-    }
-
-    public function getLanguage() : PluginLang{
-        return $this->language;
-    }
-
-    /**
-     * Copies the config of the server language (or the fallback language) on first start
-     */
-    public function saveDefaultConfig() : bool{
-        $configFile = $this->getDataFolder() . "config.yml";
-        if(file_exists($configFile)){
-            return false;
-        }
-
-        $lang = strtolower($this->getServer()->getLanguage()->getLang());
-        $source = $this->getResourcePath("lang/$lang/config.yml");
-        if(!file_exists($source)){
-            $source = $this->getResourcePath("lang/" . PluginLang::FALLBACK_LANGUAGE . "/config.yml");
-        }
-        $contents = file_get_contents($source);
-        return $contents !== false && file_put_contents($configFile, $contents) !== false;
     }
 }
