@@ -201,7 +201,7 @@ final class DustBin extends PluginBase{
                 $change->slot === DustBinSlots::SHOWN &&
                 !$change->before->isNull() &&
                 !$change->after->isNull() &&
-                !$change->before->canStack($change->after)
+                !$change->before->canStackWith($change->after)
             ){
                 $swapped = clone $change->before;
             }
