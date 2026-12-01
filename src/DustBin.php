@@ -38,7 +38,6 @@ use pocketmine\permission\PermissionParser;
 use pocketmine\permission\PermissionParserException;
 use pocketmine\player\Player;
 use pocketmine\plugin\PluginBase;
-use pocketmine\resourcepacks\ResourcePack;
 use pocketmine\resourcepacks\ResourcePackException;
 use pocketmine\scheduler\ClosureTask;
 use pocketmine\world\sound\FizzSound;
@@ -63,7 +62,6 @@ final class DustBin extends PluginBase{
     }
 
     private bool $feedbackSound = true;
-    private ?ResourcePack $resourcePack = null;
 
     protected function onLoad() : void{
         self::$instance = $this;
@@ -79,13 +77,13 @@ final class DustBin extends PluginBase{
 
         //Send the bundled resource pack to every player, and require it: the one-slot screen is only drawn with it
         try{
-            $this->resourcePack = ResourcePackRegister::registerFromResource($this, self::RESOURCE_PACK);
+            //Unregistered again when the plugin is disabled
+            ResourcePackRegister::bindFromResource($this, self::RESOURCE_PACK, required: true);
         }catch(ResourcePackException | \InvalidArgumentException $e){
             $this->getLogger()->error("Unable to register the resource pack: " . $e->getMessage());
             $this->getServer()->getPluginManager()->disablePlugin($this);
             return;
         }
-        $this->getServer()->getResourcePackManager()->setResourcePacksRequired(true);
 
         //Load config file
         $this->saveDefaultConfig();
@@ -242,12 +240,5 @@ final class DustBin extends PluginBase{
             }
         });
         $menu->open($player);
-    }
-
-    protected function onDisable() : void{
-        if($this->resourcePack !== null){
-            ResourcePackRegister::unregisterPack($this->resourcePack->getPackId());
-            $this->resourcePack = null;
-        }
     }
 }
