@@ -27,12 +27,20 @@ namespace kim\present\dustbin;
 use kim\present\dustbin\lang\PluginLang;
 use kim\present\libcontainer\LibContainer;
 use kim\present\libcontainer\Menu;
+use kim\present\libcontainer\SlotChange;
+use kim\present\libcontainer\ui\Screen;
+use kim\present\libcontainer\ui\ScreenMenu;
+use kim\present\libcontainer\ui\Screens;
+use kim\present\register\resourcepack\ResourcePackRegister;
 use pocketmine\permission\DefaultPermissions;
 use pocketmine\permission\PermissionManager;
 use pocketmine\permission\PermissionParser;
 use pocketmine\permission\PermissionParserException;
 use pocketmine\player\Player;
 use pocketmine\plugin\PluginBase;
+use pocketmine\resourcepacks\ResourcePack;
+use pocketmine\resourcepacks\ResourcePackException;
+use pocketmine\scheduler\ClosureTask;
 use function array_filter;
 use function array_values;
 use function file_exists;
@@ -46,6 +54,9 @@ use function strtolower;
 final class DustBin extends PluginBase{
     public const PERMISSION_MAIN = "dustbin.cmd";
 
+    /** Folder of the bundled resource pack in `resources/` */
+    public const RESOURCE_PACK = "pack";
+
     private static ?self $instance = null;
 
     public static function getInstance() : self{
@@ -53,6 +64,7 @@ final class DustBin extends PluginBase{
     }
 
     private PluginLang $language;
+    private ?ResourcePack $resourcePack = null;
 
     protected function onLoad() : void{
         self::$instance = $this;
@@ -60,6 +72,21 @@ final class DustBin extends PluginBase{
 
     protected function onEnable() : void{
         LibContainer::register($this);
+
+        //The screen the bundled resource pack draws, see DustBinSlots
+        if(!Screens::has(DustBinSlots::SCREEN_KEY)){
+            Screens::register(new Screen(DustBinSlots::SCREEN_KEY, DustBinSlots::SIZE));
+        }
+
+        //Send the bundled resource pack to every player, and require it: the one-slot screen is only drawn with it
+        try{
+            $this->resourcePack = ResourcePackRegister::registerFromResource($this, self::RESOURCE_PACK);
+        }catch(ResourcePackException | \InvalidArgumentException $e){
+            $this->getLogger()->error("Unable to register the resource pack: " . $e->getMessage());
+            $this->getServer()->getPluginManager()->disablePlugin($this);
+            return;
+        }
+        $this->getServer()->getResourcePackManager()->setResourcePacksRequired(true);
 
         //Save default resources
         $this->saveResource("lang/eng/lang.ini", false);
@@ -133,13 +160,68 @@ final class DustBin extends PluginBase{
         }
     }
 
-    /** Opens a fresh dustbin for the player. Everything put in it is destroyed when it is closed. */
+    /**
+     * Opens a fresh dustbin for the player. The window shows one slot: the latest item put in. Everything put in it
+     * is destroyed when it is closed.
+     */
     public function open(Player $player) : void{
-        $menu = Menu::chest($this->language->translate("dustbin.name"))->unlockAll();
+        $menu = ScreenMenu::create(DustBinSlots::SCREEN_KEY, $this->language->translate("dustbin.name"))->getMenu()->unlockAll();
+
+        $pending = false;
+        $lastSlot = null;
+        /** The item a drop on the shown slot pushed to the cursor, which must not come back */
+        $swapped = null;
+
+        $normalize = static function() use ($menu, &$pending, &$lastSlot, &$swapped, $player) : void{
+            $pending = false;
+            if($swapped !== null){
+                $cursor = $player->getCursorInventory();
+                if($cursor->getItem(0)->equalsExact($swapped)){
+                    $cursor->clear(0);
+                }
+                $swapped = null;
+            }
+
+            $items = [];
+            for($slot = 0; $slot < DustBinSlots::SIZE; ++$slot){
+                $items[$slot] = $menu->getItem($slot);
+            }
+            $result = Normalizer::apply($items, $lastSlot);
+            $lastSlot = null;
+            if($result !== $items){
+                $menu->setContents($result);
+            }
+        };
+
+        $menu->onChange(function(SlotChange $change) use (&$pending, &$lastSlot, &$swapped, $normalize) : bool{
+            if(!$change->after->isNull()){
+                $lastSlot = $change->slot;
+            }
+            if(
+                $change->slot === DustBinSlots::SHOWN &&
+                !$change->before->isNull() &&
+                !$change->after->isNull() &&
+                !$change->before->canStack($change->after)
+            ){
+                $swapped = clone $change->before;
+            }
+            if(!$pending){
+                $pending = true;
+                $this->getScheduler()->scheduleDelayedTask(new ClosureTask($normalize), 1);
+            }
+            return true;
+        });
         $menu->onClose(static function(Player $player, Menu $menu) : void{
             $menu->clear();
         });
         $menu->open($player);
+    }
+
+    protected function onDisable() : void{
+        if($this->resourcePack !== null){
+            ResourcePackRegister::unregisterPack($this->resourcePack->getPackId());
+            $this->resourcePack = null;
+        }
     }
 
     public function getLanguage() : PluginLang{
