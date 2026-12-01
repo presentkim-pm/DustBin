@@ -1,5 +1,24 @@
 # Changelog
 
+## 3.3.0 (2026-12-01)
+
+### ⚠️ Breaking changes
+- Messages are now translated with [libmultilingual](https://github.com/presentkim-pm/libmultilingual) into each
+  player's own language, instead of the server language only. The messages are bundled in `resources/locale/*.ini`, so
+  `plugins/DustBin/lang/<lang>/lang.ini` is no longer read (the folder can be deleted).
+- The `settings.language` key of `config.yml` is removed and ignored. An existing `config.yml` keeps working as it is;
+  `command.name`, `command.aliases` and `permission.main` are unchanged.
+- A new install now gets a single English `config.yml` for every server language (it used to be copied in the server
+  language).
+
+### ✨ Added
+- Every message, the command description and the window title (`dustbin.name`) are sent in the player's language.
+- A fizz sound plays to the player when an item is destroyed: when a newer item pushes the older one out and when the
+  window closes with items in it. A shift-click burst plays at most one sound per tick.
+- When the window closes after items were destroyed, an action bar message tells how many (for example
+  "아이템 12개를 버렸습니다").
+- `feedback-sound: true` in `config.yml` turns the sound on or off. A missing key counts as `true`.
+
 ## 3.2.0 (2026-12-01)
 
 ### ✨ Added

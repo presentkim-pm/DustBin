@@ -37,7 +37,10 @@
     required. Without it the vanilla 27-cell chest would appear, but the items would still jump to the first slot.
 - **Features**
   - The command name, its aliases and its permission default are configurable.
-  - Multi-language messages (`eng`, `kor`), editable in `plugins/DustBin/lang/<lang>/lang.ini`.
+  - Every message, the command description and the window title follow each player's own language (`eng`, `kor`),
+    using [libmultilingual](https://github.com/presentkim-pm/libmultilingual).
+  - A short fizz sound plays when an item is destroyed (one per tick at most), and an action bar message tells how many
+    items were thrown away when the window closes. The sound can be turned off in the config.
 
 ![demo](assets/screenshot/demo.gif?raw=true)
 
@@ -76,10 +79,16 @@
 
 ### Configuration
 
-`plugins/DustBin/config.yml` is created on the first start (in the server language if it is `eng` or `kor`).
+`plugins/DustBin/config.yml` is created on the first start.
 
-| key                 | default                | description                                                          |
-|---------------------|------------------------|----------------------------------------------------------------------|
+| key                 | default           | description                                               |
+|---------------------|-------------------|-----------------------------------------------------------|
+| `feedback-sound`    | `true`            | play a fizz sound to the player when an item is destroyed |
+| `command.name`      | `dustbin`         | name of the main command                                  |
+| `command.aliases`   | `["db", "trash"]` | aliases of the main command                               |
+| `permission.main`   | `"true"`          | default of `dustbin.cmd` (`true`, `false`, `op`, `notop`) |
+
+---------------------|------------------------|----------------------------------------------------------------------|
 | `settings.language` | server language / `eng` | language of the messages (`eng`, `kor`)                              |
 | `command.name`      | `dustbin`              | name of the main command                                             |
 | `command.aliases`   | `["db", "trash"]`      | aliases of the main command                                          |
