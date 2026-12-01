@@ -27,9 +27,14 @@
 ### Overview
 
 - **What it does**
-  - `/dustbin` opens a virtual chest. Put anything you want to get rid of in it: every item is destroyed when you close it.
+  - `/dustbin` opens a window with a **single slot**. Put anything you want to get rid of in it, by dropping the stack
+    you hold on the slot or by shift-clicking from your inventory: it looks like the item went into that slot.
+  - Only the **latest** item is shown, the previous one is destroyed. Dropping a stack on the slot swaps like in a chest,
+    but the old item is destroyed instead of coming back to your cursor. Tap the slot to take the last item back.
+    Everything is destroyed when you close the window.
   - The window is a client-side fake chest ([libcontainer](https://github.com/presentkim-pm/libcontainer), bundled into the plugin), nothing is
-    placed in the world.
+    placed in the world. The one-slot look comes from a resource pack bundled in the plugin, which is sent to players and
+    required. Without it the vanilla 27-cell chest would appear, but the items would still jump to the first slot.
 - **Features**
   - The command name, its aliases and its permission default are configurable.
   - Multi-language messages (`eng`, `kor`), editable in `plugins/DustBin/lang/<lang>/lang.ini`.

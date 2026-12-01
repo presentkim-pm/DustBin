@@ -1,5 +1,21 @@
 # Changelog
 
+## 3.2.0 (2026-12-01)
+
+### ✨ Added
+- The dustbin window now shows **one slot** at the top, drawn by a bundled resource pack (classic and pocket UI).
+  Whatever you put in, by dropping the cursor stack on it or by shift-clicking from your inventory, looks like it went
+  into that slot.
+- Only the **latest** item is kept: the previous one is destroyed at once. Everything is still destroyed when the window
+  is closed.
+- Dropping a stack on the slot swaps like in a chest, but the old item does not come back to the cursor, it is
+  destroyed. Tapping the slot to take the item out still works, so the last item you threw away can be taken back.
+
+### 🔄 Changes
+- The resource pack is now sent to every player and **required** (`setResourcePacksRequired(true)`). Requires
+  `presentkim/resourcepack-register`. Without the pack the vanilla 27-cell chest appears, but the items still jump to
+  the first slot.
+
 ## 3.1.1 (2026-11-27)
 
 ### 🐛 Fixed

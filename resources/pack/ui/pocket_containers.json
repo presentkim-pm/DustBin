@@ -1,0 +1,52 @@
+// Pocket UI: puts the DustBin cell (ui/dustbin.json) into the vanilla container panel. Only the container half and its
+// header are hidden while the screen is shown (the marker control "dustbin_hide_vanilla" exists only then); the
+// player's inventory, the close button and the background stay, so shift-click works.
+{
+  "namespace": "pocket_containers",
+
+  "panel": {
+    "modifications": [
+      {
+        "array_name": "controls",
+        "operation": "insert_back",
+        "value": [ { "dustbin_overlay@dustbin.overlay": { "$db_pocket": true } } ]
+      }
+    ]
+  },
+
+  "panel/container": {
+    "modifications": [
+      {
+        "array_name": "bindings",
+        "operation": "insert_back",
+        "value": [
+          {
+            "binding_type": "view",
+            "source_control_name": "dustbin_hide_vanilla",
+            "source_property_name": "#entity_ui_vanilla_visible",
+            "target_property_name": "#visible",
+            "binding_condition": "always"
+          }
+        ]
+      }
+    ]
+  },
+
+  "header_area/container_header": {
+    "modifications": [
+      {
+        "array_name": "bindings",
+        "operation": "insert_back",
+        "value": [
+          {
+            "binding_type": "view",
+            "source_control_name": "dustbin_hide_vanilla",
+            "source_property_name": "#entity_ui_vanilla_visible",
+            "target_property_name": "#visible",
+            "binding_condition": "always"
+          }
+        ]
+      }
+    ]
+  }
+}

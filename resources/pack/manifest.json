@@ -1,0 +1,18 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "DustBin UI",
+    "description": "Screen of the DustBin plugin (JSON UI)",
+    "uuid": "88a73613-5f2c-44be-b109-45321526196a",
+    "version": [ 3, 2, 0 ],
+    "min_engine_version": [ 1, 21, 0 ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "description": "DustBin UI",
+      "uuid": "7ea9ef24-c33f-40b1-8923-933ad4710289",
+      "version": [ 3, 2, 0 ]
+    }
+  ]
+}

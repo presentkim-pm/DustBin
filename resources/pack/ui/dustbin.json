@@ -1,0 +1,120 @@
+// DustBin screen. The server opens a plain 27-slot chest window whose title is "§b§w§d§b" + title
+// (DustBinSlots::SCREEN_KEY) and this pack draws a single cell (slot 0) instead of the vanilla chest cells, only then:
+//
+//   - the overlay is inserted into chest.small_chest_panel (classic UI, ui/chest_screen.json) and
+//     pocket_containers.panel (pocket UI, ui/pocket_containers.json) with "modifications", so no vanilla screen is
+//     redeclared and other packs that do the same still work
+//   - the overlay's hosts are `ignored` unless $container_title contains the key
+//   - each host holds the marker control "dustbin_hide_vanilla"; the vanilla files bind to it to hide the vanilla
+//     chest cells while the marker exists. The name must be unique among packs: a binding finds its source control by
+//     name anywhere on the screen, so InventoryMonitor's bindings (four controls) would also react to a marker that
+//     shares its name "entity_ui_hide_vanilla" and hide the whole window
+//   - the cell is a vanilla container item (chest.chest_grid_item) of the collection "container_items", so tap,
+//     shift-click and drop behave like in a chest
+//
+// A container item is an input_panel, which does not take collection_index or collection_name. So the cell is a
+// stack_panel that names the collection, holding a panel with the slot number as collection_index, holding the
+// container item; the index is inherited (same pattern as InventoryMonitor).
+//
+// Slots 1..26 are not drawn. They only give shift-click somewhere to land when slot 0 holds a different item; the
+// server moves the newest item to slot 0 and empties them on the next tick (src/Normalizer.php).
+{
+  "namespace": "dustbin",
+
+  // One slot of the screen: $index is the slot number.
+  "cell": {
+    "type": "stack_panel",
+    "size": [ 18, 18 ],
+    "collection_name": "container_items",
+    "$overlay|default": "common.cell_overlay",
+    "controls": [
+      {
+        "slot": {
+          "type": "panel",
+          "size": [ 18, 18 ],
+          "collection_index": "$index",
+          "controls": [
+            { "item@chest.chest_grid_item": { "$cell_overlay_ref": "$overlay" } }
+          ]
+        }
+      }
+    ]
+  },
+
+  // The window title: a key of texts/<lang>.lang
+  "title": {
+    "type": "label",
+    "layer": 2,
+    "size": [ "100%", 10 ],
+    "offset": [ 0, 6 ],
+    "anchor_from": "top_middle",
+    "anchor_to": "top_middle",
+    "text_alignment": "center",
+    "shadow": false,
+    "color": [ 0.25, 0.25, 0.25 ],
+    "text": "dustbin.title"
+  },
+
+  // The marker the vanilla screens look for: while it exists (a host is not ignored) they hide the chest cells.
+  "dustbin_hide_vanilla": {
+    "type": "panel",
+    "size": [ 0, 0 ],
+    "property_bag": { "#entity_ui_vanilla_visible": false }
+  },
+
+  // layer 1 on purpose: the item renderer does not draw above a layer sum of about 99.
+  // ui/pocket_containers.json sets $db_pocket; each host is ignored unless the title has the key and the UI matches
+  // (`ignored` is evaluated in the scope of the overlay, so the variables are declared here).
+  "overlay": {
+    "type": "panel",
+    "size": [ "100%", "100%" ],
+    "layer": 1,
+    "$db_title": "$container_title",
+    "$db_pocket|default": false,
+    "controls": [
+      {
+        // Classic: the top half of the vanilla 176 x 166 window, the cell centered under the title
+        "classic_host": {
+          "type": "panel",
+          "size": [ 176, 166 ],
+          "ignored": "((($db_title - '§b§w§d§b') = $db_title) or $db_pocket)",
+          "controls": [
+            { "dustbin_hide_vanilla@dustbin.dustbin_hide_vanilla": {} },
+            { "title@dustbin.title": {} },
+            {
+              "cell_0@dustbin.cell": {
+                "$index": 0,
+                "anchor_from": "top_middle",
+                "anchor_to": "top_middle",
+                "offset": [ 0, 28 ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        // Pocket: the container (right) half, the cell at its top centre
+        "pocket_host": {
+          "type": "panel",
+          "size": [ "50%", "100% - 27px" ],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [ "50%", 27 ],
+          "ignored": "((($db_title - '§b§w§d§b') = $db_title) or (not $db_pocket))",
+          "controls": [
+            { "dustbin_hide_vanilla@dustbin.dustbin_hide_vanilla": {} },
+            { "title@dustbin.title": {} },
+            {
+              "cell_0@dustbin.cell": {
+                "$index": 0,
+                "anchor_from": "top_middle",
+                "anchor_to": "top_middle",
+                "offset": [ 0, 28 ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
