@@ -2,7 +2,7 @@
 name: DustBin
 main: kim\present\dustbin\DustBin
 src-namespace-prefix: kim\present\dustbin
-version: 3.3.0
+version: 3.4.0
 api: [ 5.51.0 ]
 author: PresentKim
 description: Put garbage in the dustbin!

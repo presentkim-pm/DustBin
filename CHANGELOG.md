@@ -1,5 +1,23 @@
 # Changelog
 
+## 3.4.0 (2026-12-02)
+
+### ✨ Added
+- The dustbin cell has a small red badge in its top right corner (the resource pack draws it, `dustbin_badge.png`), so
+  it is clear that what you put there is thrown away. It is part of the cell, so the names of your items are untouched.
+- The first time a player opens the window, an action bar message says that closing it destroys the items inside
+  (`dustbin.hint.firstOpen`, shown once per player, with `FirstUseHints` of play-sound-utils).
+
+### 🔄 Changed
+- `/dustbin` is built with [libcommand](https://github.com/presentkim-pm/libcommand) `^3.2`: the description is
+  translated into the language of each player by the library, so the packet hook of the plugin is removed. A Korean
+  translation of the libcommand messages is added.
+- The command is configured in `command.yml` (label `dustbin`) instead of `command.*` and `permission.main` of
+  `config.yml`. The old values are copied into `command.yml` once on the first start, when it does not exist yet; after
+  that the old keys are ignored. The name, aliases and permission (`dustbin.cmd`) are unchanged.
+- Requires `presentkim/libcommand` `^3.2` and `presentkim/play-sound-utils` `^4.2` (bundled in the phar).
+- The plugin and its resource pack are 3.4.0.
+
 ## 3.3.0 (2026-12-01)
 
 ### ⚠️ Breaking changes
