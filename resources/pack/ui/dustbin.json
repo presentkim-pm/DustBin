@@ -16,6 +16,8 @@
 // stack_panel that names the collection, holding a panel with the slot number as collection_index, holding the
 // container item; the index is inherited (same pattern as InventoryMonitor).
 //
+// The cell has a badge (discard_badge, textures/ui/dustbin_badge.png) that says what is put in it is thrown away.
+//
 // Slots 1..26 are not drawn. They only give shift-click somewhere to land when slot 0 holds a different item; the
 // server moves the newest item to slot 0 and empties them on the next tick (src/Normalizer.php).
 {
@@ -34,11 +36,25 @@
           "size": [ 18, 18 ],
           "collection_index": "$index",
           "controls": [
-            { "item@chest.chest_grid_item": { "$cell_overlay_ref": "$overlay" } }
+            { "item@chest.chest_grid_item": { "$cell_overlay_ref": "$overlay" } },
+            { "discard_badge@dustbin.discard_badge": {} }
           ]
         }
       }
     ]
+  },
+
+  // The badge in the top right corner of the cell: what is put in this cell is thrown away. The cell is drawn by this
+  // pack alone, so the badge is part of it: it needs no marker in the item name and no change of the vanilla cell
+  // templates (container_item, inventory_container_item), and the items keep their own names.
+  // layer 9 is above the item (7), the sum stays under the limit of the item renderer.
+  "discard_badge": {
+    "type": "image",
+    "texture": "textures/ui/dustbin_badge",
+    "size": [ 8, 8 ],
+    "layer": 9,
+    "anchor_from": "top_right",
+    "anchor_to": "top_right"
   },
 
   // The window title: a key of texts/<lang>.lang

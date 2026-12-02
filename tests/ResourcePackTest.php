@@ -58,6 +58,12 @@ final class ResourcePackTest extends TestCase{
         }
     }
 
+    public function testBadgeTextureExists() : void{
+        $badge = $this->json('ui/dustbin.json')['discard_badge']['texture'];
+        self::assertIsString($badge);
+        self::assertFileExists($this->pack . $badge . '.png');
+    }
+
     public function testUiFilesParse() : void{
         foreach(['ui/_ui_defs.json', 'ui/dustbin.json', 'ui/chest_screen.json', 'ui/pocket_containers.json', 'texts/languages.json'] as $file){
             self::assertNotEmpty($this->json($file), $file);
