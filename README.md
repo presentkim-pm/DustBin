@@ -36,11 +36,15 @@
     placed in the world. The one-slot look comes from a resource pack bundled in the plugin, which is sent to players and
     required. Without it the vanilla 27-cell chest would appear, but the items would still jump to the first slot.
 - **Features**
-  - The command name, its aliases and its permission default are configurable.
+  - The command name, its aliases and its permission default are configured in `command.yml`.
+  - The command is built with [libcommand](https://github.com/presentkim-pm/libcommand): clients show its description in
+    their own language.
   - Every message, the command description and the window title follow each player's own language (`eng`, `kor`),
     using [libmultilingual](https://github.com/presentkim-pm/libmultilingual).
   - A short fizz sound plays when an item is destroyed (one per tick at most), and an action bar message tells how many
     items were thrown away when the window closes. The sound can be turned off in the config.
+  - The cell has a small red badge in its corner, so it is clear that what you put there is thrown away.
+  - The first time a player opens the window, an action bar message says that closing it destroys the items inside.
 
 ![demo](assets/screenshot/demo.gif?raw=true)
 
@@ -81,18 +85,13 @@
 
 `plugins/DustBin/config.yml` is created on the first start.
 
-| key                 | default           | description                                               |
-|---------------------|-------------------|-----------------------------------------------------------|
-| `feedback-sound`    | `true`            | play a fizz sound to the player when an item is destroyed |
-| `command.name`      | `dustbin`         | name of the main command                                  |
-| `command.aliases`   | `["db", "trash"]` | aliases of the main command                               |
-| `permission.main`   | `"true"`          | default of `dustbin.cmd` (`true`, `false`, `op`, `notop`) |
+| key              | default | description                                               |
+|------------------|---------|-----------------------------------------------------------|
+| `feedback-sound` | `true`  | play a fizz sound to the player when an item is destroyed |
 
----------------------|------------------------|----------------------------------------------------------------------|
-| `settings.language` | server language / `eng` | language of the messages (`eng`, `kor`)                              |
-| `command.name`      | `dustbin`              | name of the main command                                             |
-| `command.aliases`   | `["db", "trash"]`      | aliases of the main command                                          |
-| `permission.main`   | `"true"`               | default of `dustbin.cmd` (`true`, `false`, `op`, `notop`)            |
+`plugins/DustBin/command.yml` holds the command (label `dustbin`): `name` (`dustbin`), `aliases` (`["db", "trash"]`) and
+`permission` (the default of `dustbin.cmd`: `true`, `false`, `op`, `notop`). Until 3.3.0 these were `command.name`,
+`command.aliases` and `permission.main` of `config.yml`; they are copied into `command.yml` once on the first start.
 
 ---
 
