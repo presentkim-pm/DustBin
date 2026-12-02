@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "c02ec6f1180d402b2984ee98b73ede99",
+    "content-hash": "85c9cae94d3216c1baabb96e00bf91c9",
     "packages": [
         {
             "name": "adhocore/json-comment",
@@ -959,6 +959,48 @@
             "time": "2026-12-01T14:48:47+00:00"
         },
         {
+            "name": "presentkim/libcommand",
+            "version": "3.2.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/presentkim-pm/libcommand.git",
+                "reference": "49b841c64d61eb0601624ae25c7ad9fe80c4f2fa"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/presentkim-pm/libcommand/zipball/49b841c64d61eb0601624ae25c7ad9fe80c4f2fa",
+                "reference": "49b841c64d61eb0601624ae25c7ad9fe80c4f2fa",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.4",
+                "pocketmine/pocketmine-mp": "^5.0"
+            },
+            "require-dev": {
+                "axolotl-pm/pocketmine-mp": "^5.51",
+                "phpstan/phpstan": "^2.3",
+                "phpstan/phpstan-phpunit": "^2.0",
+                "phpstan/phpstan-strict-rules": "^2.0",
+                "phpunit/phpunit": "^12.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "kim\\present\\lib\\command\\": "src/kim/present/lib/command/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "Command library for PocketMine-MP: typed parameters, overloads, subcommands and client-side autocompletion",
+            "support": {
+                "issues": "https://github.com/presentkim-pm/libcommand/issues",
+                "source": "https://github.com/presentkim-pm/libcommand/tree/3.2.0"
+            },
+            "time": "2026-12-02T02:53:32+00:00"
+        },
+        {
             "name": "presentkim/libcontainer",
             "version": "0.2.1",
             "source": {
@@ -1041,6 +1083,51 @@
                 "source": "https://github.com/presentkim-pm/libmultilingual/tree/2.1.0"
             },
             "time": "2026-12-01T15:04:54+00:00"
+        },
+        {
+            "name": "presentkim/play-sound-utils",
+            "version": "4.2.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/presentkim-pm/play-sound-utils.git",
+                "reference": "7dceceddc4c22a562666590a484e0abebede6ea0"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/presentkim-pm/play-sound-utils/zipball/7dceceddc4c22a562666590a484e0abebede6ea0",
+                "reference": "7dceceddc4c22a562666590a484e0abebede6ea0",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.4",
+                "pocketmine/pocketmine-mp": "^5.0"
+            },
+            "require-dev": {
+                "axolotl-pm/pocketmine-mp": "^5.51",
+                "phpstan/phpstan": "^2.3",
+                "phpstan/phpstan-phpunit": "^2.1",
+                "phpstan/phpstan-strict-rules": "^2.1",
+                "phpunit/phpunit": "^12.0"
+            },
+            "bin": [
+                "tools/prune-vanilla-play-sounds-phar.php"
+            ],
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "kim\\present\\utils\\playsound\\": "src/kim/present/utils/playsound/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "Play any vanilla or custom sound to players in one line for axolotl-pm/PocketMine-MP",
+            "support": {
+                "issues": "https://github.com/presentkim-pm/play-sound-utils/issues",
+                "source": "https://github.com/presentkim-pm/play-sound-utils/tree/4.2.0"
+            },
+            "time": "2026-12-02T02:56:50+00:00"
         },
         {
             "name": "presentkim/resourcepack-register",

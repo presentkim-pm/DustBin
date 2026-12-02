@@ -6,19 +6,4 @@
 # [bool]
 feedback-sound: true
 
-command:
-  # Name of main command
-  # You can change this to be what you want
-  # [string]
-  name: "dustbin"
-
-  # Aliases of main command
-  # You can add, replace, or remove them as you like
-  # [string[]]
-  aliases: ["db", "trash"]
-
-permission:
-  # Permission of main command
-  # You can change this to be what you want
-  # [string: true, false, op, notop]
-  main: "true"
+# The name, aliases and permission of the command are in command.yml

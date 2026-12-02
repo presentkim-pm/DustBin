@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace kim\present\dustbin;
 
+use kim\present\lib\command\completion\CompletionRegistry;
+use kim\present\lib\command\config\CommandConfigTrait;
 use kim\present\libcontainer\LibContainer;
 use kim\present\libcontainer\Menu;
 use kim\present\libcontainer\SlotChange;
@@ -32,25 +34,20 @@ use kim\present\libcontainer\ui\ScreenMenu;
 use kim\present\libcontainer\ui\Screens;
 use kim\present\libmultilingual\traits\MultilingualPluginTrait;
 use kim\present\register\resourcepack\ResourcePackRegister;
-use pocketmine\permission\DefaultPermissions;
-use pocketmine\permission\PermissionManager;
-use pocketmine\permission\PermissionParser;
-use pocketmine\permission\PermissionParserException;
 use pocketmine\player\Player;
 use pocketmine\plugin\PluginBase;
 use pocketmine\resourcepacks\ResourcePackException;
 use pocketmine\scheduler\ClosureTask;
 use pocketmine\world\sound\FizzSound;
-use function array_filter;
-use function array_values;
-use function is_array;
-use function is_bool;
-use function is_string;
 
 final class DustBin extends PluginBase{
     use MultilingualPluginTrait;
+    use CommandConfigTrait;
 
     public const PERMISSION_MAIN = "dustbin.cmd";
+
+    /** Id of the command in `command.yml` */
+    public const COMMAND_LABEL = "dustbin";
 
     /** Folder of the bundled resource pack in `resources/` */
     public const RESOURCE_PACK = "pack";
@@ -91,58 +88,14 @@ final class DustBin extends PluginBase{
         $config = $this->getConfig();
         $this->feedbackSound = $config->get("feedback-sound", true) !== false;
 
-        //Load permission's default value from config
-        $default = $config->getNested("permission.main");
-        if($default !== null){
-            $this->applyPermissionDefault($default);
+        //The command was configured in config.yml before 3.4.0
+        if(LegacyConfigMigrator::migrateCommand($this->getDataFolder(), self::COMMAND_LABEL)){
+            $this->getLogger()->notice("Moved the command settings of config.yml to command.yml");
         }
 
-        //Register main command
-        $name = $config->getNested("command.name", "dustbin");
-        $aliases = $config->getNested("command.aliases", []);
-        $command = new DustBinCommand(
-            $this,
-            is_string($name) && $name !== "" ? $name : "dustbin",
-            $this->translate("dustbin.command.description"),
-            $this->translate("dustbin.command.usage"),
-            is_array($aliases) ? array_values(array_filter($aliases, is_string(...))) : []
-        );
-        $command->setPermission(self::PERMISSION_MAIN);
-        $this->getServer()->getCommandMap()->register($this->getName(), $command);
-        new CommandDescriptionLocalizer($this, $command);
-    }
-
-    private function applyPermissionDefault(mixed $value) : void{
-        if(!is_string($value) && !is_bool($value)){
-            return;
-        }
-        try{
-            $default = PermissionParser::defaultFromString($value);
-        }catch(PermissionParserException $e){
-            $this->getLogger()->warning("Invalid permission.main in config.yml: " . $e->getMessage());
-            return;
-        }
-
-        $manager = PermissionManager::getInstance();
-        $everyone = $manager->getPermission(DefaultPermissions::ROOT_USER);
-        $operator = $manager->getPermission(DefaultPermissions::ROOT_OPERATOR);
-        if($everyone === null || $operator === null){
-            return;
-        }
-        $everyone->removeChild(self::PERMISSION_MAIN);
-        $operator->removeChild(self::PERMISSION_MAIN);
-        switch($default){
-            case PermissionParser::DEFAULT_TRUE:
-                $everyone->addChild(self::PERMISSION_MAIN, true);
-                break;
-            case PermissionParser::DEFAULT_OP:
-                $operator->addChild(self::PERMISSION_MAIN, true);
-                break;
-            case PermissionParser::DEFAULT_NOT_OP:
-                $everyone->addChild(self::PERMISSION_MAIN, true);
-                $operator->addChild(self::PERMISSION_MAIN, false);
-                break;
-        }
+        //Completes the command in the clients, with the description in the language of each player
+        CompletionRegistry::getInstance()->activate($this);
+        $this->getServer()->getCommandMap()->register($this->getName(), DustBinCommand::create($this));
     }
 
     /**

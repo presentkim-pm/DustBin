@@ -1,0 +1,16 @@
+# Command configuration of DustBin
+# Names, aliases and default permissions can be changed here
+# New settings/defaults won't appear automatically on this file when upgrading
+
+dustbin:
+  #Name of main command
+  #You can change this to be what you want
+  name: "dustbin"
+
+  #Default permission of main command (dustbin.cmd)
+  #Available: "true", "false", "op", "notop"
+  permission: "true"
+
+  #Aliases of main command
+  #You can add, replace, or remove them as you like
+  aliases: ["db", "trash"]

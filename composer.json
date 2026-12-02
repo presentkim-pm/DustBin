@@ -5,8 +5,10 @@
   "license": "MIT",
   "require": {
     "php": "^8.4",
+    "presentkim/libcommand": "^3.2",
     "presentkim/libcontainer": "^0.2.1",
     "presentkim/libmultilingual": "^2.1",
+    "presentkim/play-sound-utils": "^4.2",
     "presentkim/resourcepack-register": "^2.2"
   },
   "require-dev": {

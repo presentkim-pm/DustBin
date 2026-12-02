@@ -24,36 +24,44 @@ declare(strict_types=1);
 
 namespace kim\present\dustbin;
 
-use pocketmine\command\Command;
+use kim\present\lib\command\BaseCommand;
+use kim\present\lib\command\config\CommandConfigData;
+use kim\present\lib\command\constraint\InGameConstraint;
+use kim\present\lib\command\overload\Overload;
+use kim\present\lib\command\translator\ClosureMessageTranslator;
 use pocketmine\command\CommandSender;
 use pocketmine\player\Player;
-use pocketmine\plugin\Plugin;
-use pocketmine\plugin\PluginOwned;
 
-final class DustBinCommand extends Command implements PluginOwned{
-    /** @param string[] $aliases */
-    public function __construct(
-        private readonly DustBin $owner,
-        string $name,
-        string $description,
-        string $usage,
-        array $aliases = []
+/** `/dustbin`: a command without parameters, which opens the dustbin */
+final class DustBinCommand extends BaseCommand{
+    public static function create(DustBin $plugin) : self{
+        $translator = new ClosureMessageTranslator(
+            static function(string $id, array $params, ?CommandSender $sender) use ($plugin) : ?string{
+                $translator = $plugin->getTranslator();
+                $locale = $sender instanceof Player ? $sender->getLocale() : null;
+                return $translator->hasKey($id, $locale) ? $translator->translate($id, $params, $locale) : null;
+            }
+        );
+        $data = $plugin->getCommandConfig()->getData(DustBin::COMMAND_LABEL)
+            ?? throw new \LogicException("command.yml has no " . DustBin::COMMAND_LABEL);
+        return new self(DustBin::COMMAND_LABEL, $plugin, $data, $translator);
+    }
+
+    private function __construct(
+        string $label,
+        private readonly DustBin $plugin,
+        CommandConfigData $configData,
+        ClosureMessageTranslator $translator
     ){
-        parent::__construct($name, $description, $usage, $aliases);
-    }
+        parent::__construct($label, $plugin, $configData, $translator);
 
-    public function execute(CommandSender $sender, string $commandLabel, array $args) : void{
-        if(!$this->testPermission($sender)){
-            return;
-        }
-        if($sender instanceof Player){
-            $this->owner->open($sender);
-        }else{
-            $sender->sendMessage($this->owner->translate("dustbin.command.onlyPlayer", [], $sender));
-        }
-    }
-
-    public function getOwningPlugin() : Plugin{
-        return $this->owner;
+        $this->addConstraint(new InGameConstraint());
+        $this->addOverload((new Overload($this))->setHandler(function(CommandSender $sender, array $args) : bool{
+            if(!$sender instanceof Player){
+                return false;
+            }
+            $this->plugin->open($sender);
+            return true;
+        }));
     }
 }
