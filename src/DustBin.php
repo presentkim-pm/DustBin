@@ -34,6 +34,7 @@ use kim\present\libcontainer\ui\ScreenMenu;
 use kim\present\libcontainer\ui\Screens;
 use kim\present\libmultilingual\traits\MultilingualPluginTrait;
 use kim\present\register\resourcepack\ResourcePackRegister;
+use kim\present\utils\playsound\FirstUseHints;
 use pocketmine\player\Player;
 use pocketmine\plugin\PluginBase;
 use pocketmine\resourcepacks\ResourcePackException;
@@ -48,6 +49,9 @@ final class DustBin extends PluginBase{
 
     /** Id of the command in `command.yml` */
     public const COMMAND_LABEL = "dustbin";
+
+    /** Key of the hint shown the first time a player opens the dustbin, see {@see FirstUseHints} */
+    private const HINT_FIRST_OPEN = "dustbin.first-open";
 
     /** Folder of the bundled resource pack in `resources/` */
     public const RESOURCE_PACK = "pack";
@@ -193,5 +197,19 @@ final class DustBin extends PluginBase{
             }
         });
         $menu->open($player);
+        $this->showFirstUseHint($player);
+    }
+
+    /** Tells a player who opens the dustbin for the first time that closing it destroys what is inside */
+    private function showFirstUseHint(Player $player) : void{
+        try{
+            if(!FirstUseHints::once($player, self::HINT_FIRST_OPEN)){
+                return;
+            }
+        }catch(\RuntimeException $e){
+            $this->getLogger()->debug("Unable to record the first use hint: " . $e->getMessage());
+            return;
+        }
+        $player->sendActionBarMessage($this->translate("dustbin.hint.firstOpen", [], $player));
     }
 }
